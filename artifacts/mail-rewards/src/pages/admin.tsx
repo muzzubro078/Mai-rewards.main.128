@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { useLocation } from "wouter";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/lib/supabase";
@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
-import { Loader2, ShieldCheck, PlusCircle, ClipboardList, Banknote, CheckCircle, XCircle, Megaphone, Trash2, Users, IndianRupee, ListChecks, PackageOpen, Search, Clock, Eye, EyeOff, RefreshCw } from "lucide-react";
+import { Loader2, ShieldCheck, PlusCircle, ClipboardList, Banknote, CheckCircle, XCircle, Megaphone, Trash2, Users, IndianRupee, ListChecks, PackageOpen, Search, Clock, Eye, EyeOff, RefreshCw, Radio } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
 import type { TaskPool } from "@/lib/supabase";
@@ -53,6 +53,9 @@ export default function AdminPage() {
     totalPayoutsRs: 0,
     availableTaskPool: 0,
   });
+  const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
+  const [isLive, setIsLive] = useState(false);
+  const realtimeChannelRef = useRef<ReturnType<typeof supabase.channel> | null>(null);
 
   const loadData = useCallback(async () => {
     setLoadingData(true);
@@ -75,6 +78,7 @@ export default function AdminPage() {
       totalPayoutsRs: totalPayouts,
       availableTaskPool: availablePool.count ?? 0,
     });
+    setLastUpdated(new Date());
     setLoadingData(false);
   }, []);
 
@@ -86,6 +90,27 @@ export default function AdminPage() {
 
   useEffect(() => {
     if (isAdmin) loadData();
+  }, [isAdmin, loadData]);
+
+  useEffect(() => {
+    if (!isAdmin) return;
+
+    const channel = supabase
+      .channel("admin-realtime-stats")
+      .on("postgres_changes", { event: "*", schema: "public", table: "user_tasks" }, () => loadData())
+      .on("postgres_changes", { event: "*", schema: "public", table: "withdrawals" }, () => loadData())
+      .on("postgres_changes", { event: "*", schema: "public", table: "profiles" }, () => loadData())
+      .on("postgres_changes", { event: "*", schema: "public", table: "task_pool" }, () => loadData())
+      .subscribe((status) => {
+        setIsLive(status === "SUBSCRIBED");
+      });
+
+    realtimeChannelRef.current = channel;
+
+    return () => {
+      supabase.removeChannel(channel);
+      setIsLive(false);
+    };
   }, [isAdmin, loadData]);
 
   const addTasks = async () => {
@@ -300,25 +325,40 @@ export default function AdminPage() {
       </div>
 
       {/* Live stats */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        {[
-          { label: "Total Users", value: stats.totalUsers, icon: Users, color: "text-blue-500" },
-          { label: "Tasks Approved", value: stats.totalApprovedTasks, icon: ListChecks, color: "text-green-500" },
-          { label: "Total Paid Out", value: `₹${stats.totalPayoutsRs}`, icon: IndianRupee, color: "text-primary" },
-          { label: "Tasks Available", value: stats.availableTaskPool, icon: PackageOpen, color: "text-orange-500" },
-        ].map(({ label, value, icon: Icon, color }) => (
-          <Card key={label} className="border-border shadow-sm">
-            <CardContent className="py-3 px-4">
-              <div className="flex items-center gap-2 mb-1">
-                <Icon className={`w-4 h-4 ${color}`} />
-                <p className="text-xs text-muted-foreground">{label}</p>
-              </div>
-              <p className="text-2xl font-bold text-foreground">
-                {loadingData ? <Loader2 className="w-5 h-5 animate-spin text-muted-foreground" /> : value}
-              </p>
-            </CardContent>
-          </Card>
-        ))}
+      <div className="space-y-2">
+        <div className="flex items-center justify-between px-0.5">
+          <div className="flex items-center gap-2">
+            <Radio className={`w-3.5 h-3.5 ${isLive ? "text-green-500" : "text-muted-foreground"}`} />
+            <span className={`text-xs font-medium ${isLive ? "text-green-600" : "text-muted-foreground"}`}>
+              {isLive ? "Live" : "Connecting…"}
+            </span>
+          </div>
+          {lastUpdated && (
+            <span className="text-xs text-muted-foreground">
+              Updated {lastUpdated.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", second: "2-digit" })}
+            </span>
+          )}
+        </div>
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          {[
+            { label: "Total Users", value: stats.totalUsers, icon: Users, color: "text-blue-500" },
+            { label: "Tasks Approved", value: stats.totalApprovedTasks, icon: ListChecks, color: "text-green-500" },
+            { label: "Total Paid Out", value: `₹${stats.totalPayoutsRs}`, icon: IndianRupee, color: "text-primary" },
+            { label: "Tasks Available", value: stats.availableTaskPool, icon: PackageOpen, color: "text-orange-500" },
+          ].map(({ label, value, icon: Icon, color }) => (
+            <Card key={label} className="border-border shadow-sm">
+              <CardContent className="py-3 px-4">
+                <div className="flex items-center gap-2 mb-1">
+                  <Icon className={`w-4 h-4 ${color}`} />
+                  <p className="text-xs text-muted-foreground">{label}</p>
+                </div>
+                <p className="text-2xl font-bold text-foreground">
+                  {loadingData ? <Loader2 className="w-5 h-5 animate-spin text-muted-foreground" /> : value}
+                </p>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
       </div>
 
       <div className="flex flex-wrap gap-0 border-b border-border">
