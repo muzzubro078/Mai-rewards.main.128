@@ -1,0 +1,38 @@
+modules = ["nodejs-24"]
+
+[deployment]
+router = "application"
+deploymentTarget = "autoscale"
+
+[deployment.postBuild]
+args = ["pnpm", "store", "prune"]
+env = { "CI" = "true" }
+
+[workflows]
+runButton = "Project"
+
+[agent]
+expertMode = true
+
+[postMerge]
+path = "scripts/post-merge.sh"
+timeoutMs = 20000
+
+[[ports]]
+localPort = 8080
+externalPort = 8080
+
+[[ports]]
+localPort = 8081
+externalPort = 80
+
+[[ports]]
+localPort = 25947
+externalPort = 3000
+
+[userenv]
+
+[userenv.shared]
+VITE_SUPABASE_URL = "https://cyqjkdvidntfqelolqvf.supabase.co"
+VITE_SUPABASE_ANON_KEY = "sb_publishable_HKW1SOo1oCRquoiw22bYWQ__EaBgraD"
+VITE_ADMIN_EMAIL = "moizmd624@gmail.com"

@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "Mail Rewards"
+version = "1.0.0"
+id = "artifacts/mail-rewards"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 25947
+
+[services.development]
+run = "pnpm --filter @workspace/mail-rewards run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/mail-rewards", "run", "build" ]
+publicDir = "artifacts/mail-rewards/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "25947"
+BASE_PATH = "/"
