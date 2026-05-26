@@ -34,5 +34,5 @@ externalPort = 3000
 
 [userenv.shared]
 VITE_SUPABASE_URL = "https://cyqjkdvidntfqelolqvf.supabase.co"
-VITE_SUPABASE_ANON_KEY = "sb_publishable_HKW1SOo1oCRquoiw22bYWQ__EaBgraD"
+VITE_SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImN5cWprZHZpZG50ZnFlbG9scXZmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk0NDYwNzUsImV4cCI6MjA5NTAyMjA3NX0.v8MQmpj030ViB6XEXBseA30cueho8w8gU_n9isE-yFc"
 VITE_ADMIN_EMAIL = "moizmd624@gmail.com"
