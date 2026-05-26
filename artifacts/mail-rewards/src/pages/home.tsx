@@ -42,8 +42,19 @@ export default function HomePage() {
   const [announcements, setAnnouncements] = useState<Announcement[]>([]);
   const [dismissedIds, setDismissedIds] = useState<Set<string>>(new Set());
 
+  const cleanupExpiredTasks = useCallback(async () => {
+    const cutoff = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+    await supabase
+      .from("task_pool")
+      .delete()
+      .lt("created_at", cutoff)
+      .is("assigned_to", null);
+  }, []);
+
   const loadData = useCallback(async () => {
     if (!user) return;
+
+    cleanupExpiredTasks();
 
     const [profileRes, activeTaskRes, historyRes, announcementsRes] = await Promise.all([
       supabase.from("profiles").select("*").eq("id", user.id).single(),
