@@ -1,9 +1,7 @@
-import { MessageCircle, Mail, HelpCircle, ChevronDown, ChevronUp } from "lucide-react";
+import { Mail, HelpCircle, ChevronDown, ChevronUp } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
-
-const WHATSAPP_NUMBER = "918142689638";
 
 const faqs = [
   {
@@ -65,8 +63,6 @@ function FAQItem({ q, a }: { q: string; a: string }) {
 }
 
 export default function SupportPage() {
-  const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=Hi%2C%20I%20need%20help%20with%20Mail%20Rewards`;
-
   return (
     <div className="space-y-6 max-w-2xl mx-auto">
       <div>
@@ -80,52 +76,28 @@ export default function SupportPage() {
       </div>
 
       {/* Contact options */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <Card className="border-green-200 bg-green-50/60 shadow-sm">
-          <CardContent className="py-5 px-5 flex flex-col items-start gap-3">
-            <div className="w-10 h-10 rounded-xl bg-green-100 flex items-center justify-center">
-              <MessageCircle className="w-5 h-5 text-green-600" />
-            </div>
-            <div>
-              <p className="font-semibold text-foreground">WhatsApp Support</p>
-              <p className="text-xs text-muted-foreground mt-0.5">
-                Fastest response — usually within a few hours
-              </p>
-            </div>
-            <Button
-              className="bg-green-600 hover:bg-green-700 text-white w-full"
-              onClick={() => window.open(whatsappUrl, "_blank")}
-              data-testid="button-whatsapp-support"
-            >
-              <MessageCircle className="w-4 h-4 mr-2" />
-              Chat on WhatsApp
-            </Button>
-          </CardContent>
-        </Card>
-
-        <Card className="border-border shadow-sm">
-          <CardContent className="py-5 px-5 flex flex-col items-start gap-3">
-            <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center">
-              <Mail className="w-5 h-5 text-primary" />
-            </div>
-            <div>
-              <p className="font-semibold text-foreground">Email Support</p>
-              <p className="text-xs text-muted-foreground mt-0.5">
-                For detailed issues — response within 24–48 hrs
-              </p>
-            </div>
-            <Button
-              variant="outline"
-              className="w-full"
-              onClick={() => window.open("mailto:moizmd624@gmail.com?subject=Mail%20Rewards%20Support", "_blank")}
-              data-testid="button-email-support"
-            >
-              <Mail className="w-4 h-4 mr-2" />
-              Send Email
-            </Button>
-          </CardContent>
-        </Card>
-      </div>
+      <Card className="border-border shadow-sm">
+        <CardContent className="py-5 px-5 flex flex-col items-start gap-3">
+          <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center">
+            <Mail className="w-5 h-5 text-primary" />
+          </div>
+          <div>
+            <p className="font-semibold text-foreground">Email Support</p>
+            <p className="text-xs text-muted-foreground mt-0.5">
+              For detailed issues — response within 24–48 hrs
+            </p>
+          </div>
+          <Button
+            variant="outline"
+            className="w-full"
+            onClick={() => window.open("mailto:mailrewards.in@gmail.com?subject=Mail%20Rewards%20Support", "_blank")}
+            data-testid="button-email-support"
+          >
+            <Mail className="w-4 h-4 mr-2" />
+            Send Email
+          </Button>
+        </CardContent>
+      </Card>
 
       {/* FAQs */}
       <Card className="border-border shadow-sm">
