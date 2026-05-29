@@ -1,0 +1,8 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "h1axqnsrsM8845lmCdrsO"
+uri = "file://mail-rewards-project.tar.gz"
+type = "unspecified"
+title = "Mail Rewards — Full Project Code"
