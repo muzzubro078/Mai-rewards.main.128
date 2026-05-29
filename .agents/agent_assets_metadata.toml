@@ -6,3 +6,9 @@ id = "h1axqnsrsM8845lmCdrsO"
 uri = "file://mail-rewards-project.tar.gz"
 type = "unspecified"
 title = "Mail Rewards — Full Project Code"
+
+[[outputs]]
+id = "f0TOdIMs4qzGap2efVY8r"
+uri = "file://mail-rewards-project.zip"
+type = "unspecified"
+title = "Mail Rewards — Full Project Code (.zip)"
